@@ -7,6 +7,7 @@ ROADMAP.md). udkm1Dsim is the 1D engine. Features that are really 1D belong upst
 
 - tests: `uv run --group test python -m pytest tests/`
 - lint: `uvx ruff check . && uvx ruff format --check .` (line length 99)
+- docs: `uv run --extra docs make -C docs html` (Read the Docs config in `.readthedocs.yaml`)
 
 ## Conventions (as in udkm1Dsim)
 

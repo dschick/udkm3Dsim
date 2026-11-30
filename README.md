@@ -85,6 +85,14 @@ dwba = u3.DWBA(sample, 54 * u.eV, np.r_[45] * u.deg)
 print(dwba.far_field("circ +", orders=[(4, 0), (-4, 0)]).order((4, 0)))  # 1.4e-6
 ```
 
+## Documentation
+
+The documentation with the API and the examples is built by Sphinx:
+
+```bash
+uv run --extra docs make -C docs html
+```
+
 ## Development
 
 ```bash
