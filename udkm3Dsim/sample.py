@@ -1,6 +1,7 @@
 """3D sample: udkm1Dsim structures on a lateral grid of columns with magnetization maps."""
 
 import numpy as np
+
 from udkm1Dsim import Structure
 
 from .grid import LateralGrid

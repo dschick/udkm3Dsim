@@ -37,11 +37,12 @@ order by order.
 
 ### 0.2: port the science and harden the API
 
-- [ ] port `kerber2020_chiral_domain_walls.ipynb` into `examples/`
-  with the udkm1Dsim 3.0 API (`ud.Layer` + `Dielectric.from_atoms`, `AmorphousLayer` is gone)
-- [ ] compare the in-plane orders of the column approximation with the DWBA. Drafts already show
-  that the column approximation underestimates the +1 order in the plane of incidence by up to
-  2.5x at λ/Λ ≈ 0.1.
+- [x] compare the in-plane orders of the column approximation with the DWBA: the column
+  approximation overestimates them at grazing incidence by up to ~15x (M edges) and ~400x
+  (L edges)
+- [ ] port `kerber2020_chiral_domain_walls.ipynb` and compare it with the DWBA, which includes
+  the transmission terms that Flewett et al. need for the dichroism of Bloch walls
+- [ ] run the example notebooks in CI (nbconvert or nbmake)
 - [ ] `Result`-like output with metadata and HDF5 save/load, following udkm1Dsim conventions
 - [ ] detector mapping: orders to pixels of a flat detector at a given distance and orientation,
   incl. finite beam size and coherence (convolution in q)

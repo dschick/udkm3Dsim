@@ -1,6 +1,7 @@
 """Lateral grid of the columns of a 3D sample and its reciprocal space."""
 
 import numpy as np
+
 from udkm1Dsim import u
 
 __all__ = ["LateralGrid"]

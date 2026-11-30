@@ -14,6 +14,7 @@ References:
 """
 
 import numpy as np
+
 from udkm1Dsim import u
 
 from .columns import _Simulations
@@ -54,9 +55,11 @@ class DWBA(_Simulations):
     :math:`\Delta\varepsilon` is neglected. In the limit of a thin film and
     :math:`\vec{q} \to 0`, it agrees with the :class:`.ColumnApproximation`.
 
-    The depth integral is evaluated by a Gauss-Legendre quadrature within
-    every laterally inhomogeneous layer. Only a single structure without
-    ``labels`` is supported.
+    The depth integral is evaluated by a composite Gauss-Legendre quadrature
+    within every laterally inhomogeneous layer, whose segments span a phase
+    :math:`2 k \\Delta z` of at most ``max_phase``, as the fields of the
+    incoming and the reciprocal wave oscillate with up to :math:`e^{-2ikz}`.
+    Only a single structure without ``labels`` is supported.
 
     Args:
         sample (Sample3D): sample with a single structure.
@@ -66,16 +69,21 @@ class DWBA(_Simulations):
             Defaults to 0 deg.
         formalism (type, optional): multilayer formalism of **udkm1Dsim**.
             Defaults to :class:`~udkm1Dsim.Elzo`.
-        num_z (int, optional): quadrature points per inhomogeneous layer.
-            Defaults to 8.
+        num_z (int, optional): Gauss-Legendre points per segment of the
+            depth integral. Defaults to 8.
+        max_phase (float, optional): largest phase :math:`2 k \\Delta z`
+            (rad) of a segment. Defaults to 2.
 
     """
 
-    def __init__(self, sample, energy, theta, azimuth=0 * u.deg, formalism=None, num_z=8):
+    def __init__(
+        self, sample, energy, theta, azimuth=0 * u.deg, formalism=None, num_z=8, max_phase=2.0
+    ):
         if len(sample.structures) != 1:
             raise NotImplementedError("The DWBA supports a single structure only so far!")
         super().__init__(sample, energy, theta, azimuth, formalism)
         self.num_z = num_z
+        self.max_phase = max_phase
 
     @property
     def sim(self):
@@ -105,12 +113,16 @@ class DWBA(_Simulations):
         """depths (m), weights (m), and layer of the quadrature points"""
         d_start, d_end, _ = (d.to("m").magnitude for d in self.structure.layer_distances)
         x, w = np.polynomial.legendre.leggauss(self.num_z)
+        k_max = np.max(self.k)
         z, weights, owner = [], [], []
         for j, i in enumerate(indices):
-            half = (d_end[i] - d_start[i]) / 2
-            z.append(d_start[i] + half * (x + 1))
-            weights.append(half * w)
-            owner.append(np.full(self.num_z, j))
+            thickness = d_end[i] - d_start[i]
+            num_segments = max(1, int(np.ceil(2 * k_max * thickness / self.max_phase)))
+            edges = np.linspace(d_start[i], d_end[i], num_segments + 1)
+            half = np.diff(edges)[:, None] / 2
+            z.append((edges[:-1, None] + half * (x + 1)).ravel())
+            weights.append((half * w).ravel())
+            owner.append(np.full(num_segments * self.num_z, j))
         return np.concatenate(z), np.concatenate(weights), np.concatenate(owner)
 
     def delta_epsilon(self, inhomogeneous=None):
@@ -150,8 +162,9 @@ class DWBA(_Simulations):
         Specular reflection and diffraction orders in reflection.
 
         Args:
-            pol_in (str, int, array_like): incoming polarization, see
-                :func:`.polarization`.
+            pol_in (str, int, array_like, list): incoming polarization, see
+                :func:`.polarization`, or a list of names or Jones vectors,
+                which share the reciprocal fields of the exit directions.
             orders (list[tuple[int]], optional): orders :math:`(n_y, n_x)` to
                 calculate. Defaults to all orders, whose
                 :math:`|\\Delta\\varepsilon_{\\vec{q}}|` exceeds the
@@ -160,11 +173,17 @@ class DWBA(_Simulations):
                 Defaults to 1e-3, i.e. about 1e-6 in intensity.
 
         Returns:
-            far_field (FarField): with the attribute ``computed`` of the
-            calculated orders, all others are 0.
+            far_field (FarField, list[FarField]): for every polarization with
+            the attribute ``computed`` of the calculated orders, all others
+            are 0.
 
         """
-        e_in = polarization(pol_in)
+        # a list of plain numbers is a Jones vector
+        several = isinstance(pol_in, list) and not all(
+            np.isscalar(p) and not isinstance(p, str) for p in pol_in
+        )
+        e_in = np.stack([polarization(p) for p in (pol_in if several else [pol_in])], axis=-1)
+        P = e_in.shape[-1]
         grid = self.sample.grid
         energy, theta, azimuth = self.energy, self.theta, self.azimuth
         M, N = len(np.atleast_1d(energy)), np.shape(np.atleast_1d(theta.magnitude))[-1]
@@ -172,7 +191,7 @@ class DWBA(_Simulations):
         k_x, k_y, k_z, theta_out, psi = order_geometry(grid, k, self._theta_rad, self._azimuth_rad)
         layers, m_mean = self.reference_layers()
 
-        amplitude = np.zeros(grid.shape + (M, N, 2), dtype=complex)
+        amplitude = np.zeros(grid.shape + (M, N, 2, P), dtype=complex)
         # specular reflection of the reference structure
         ref = self.sim.inhomogeneous_jones_matrices(
             np.zeros((1, self.structure.num_layers)), m_mean[None]
@@ -182,47 +201,48 @@ class DWBA(_Simulations):
         computed[grid.center] = True
 
         inhomogeneous = self._inhomogeneous_layers()
-        if not inhomogeneous:
-            return self._result(amplitude, k, k_z, theta_out, psi, computed)
-        indices, deps = self.delta_epsilon(inhomogeneous)
-        z, weights, owner = self._quadrature(indices)
-
-        if orders is None:
-            strength = np.max(np.abs(deps), axis=(0, 3, 4, 5))
-            strength[grid.center] = 0
-            orders = np.argwhere(strength > threshold * strength.max()) if strength.max() else []
-            orders = [tuple(o - np.array(grid.center)) for o in orders]
-
-        # incoming fields in the reference structure (M, N, Z, 3)
-        E_in = self.sim.calc_stack_fields(layers, z)["E"] @ e_in
-
-        try:
-            for order in orders:
-                iy, ix = grid.order_index(order)
-                if (iy, ix) == grid.center:
-                    continue
-                computed[iy, ix] = True
-                d_q = deps[:, iy, ix][owner]  # (Z, M, 3, 3)
-                for m in range(M):
-                    for n in range(N):
-                        kz = k_z[iy, ix, m, n]
-                        if not np.isfinite(kz):
-                            continue
-                        E_rec = self._reciprocal_field(
-                            layers,
-                            z,
-                            energy[m],
-                            theta_out[iy, ix, m, n],
-                            k_x[iy, ix, m, n],
-                            k_y[iy, ix, m, n],
-                        )  # (Z, 3, 2)
-                        integrand = np.einsum("zib,zij,zj->zb", E_rec, d_q[:, m], E_in[m, n])
-                        amplitude[iy, ix, m, n] = (
-                            1j * k[m] ** 2 / (2 * kz) * np.sum(weights[:, None] * integrand, 0)
-                        )
-        finally:
-            self.energy, self.theta, self.azimuth = energy, theta, azimuth
-        return self._result(amplitude, k, k_z, theta_out, psi, computed)
+        if inhomogeneous:
+            indices, deps = self.delta_epsilon(inhomogeneous)
+            z, weights, owner = self._quadrature(indices)
+            if orders is None:
+                strength = np.max(np.abs(deps), axis=(0, 3, 4, 5))
+                strength[grid.center] = 0
+                orders = (
+                    np.argwhere(strength > threshold * strength.max()) if strength.max() else []
+                )
+                orders = [tuple(o - np.array(grid.center)) for o in orders]
+            # incoming fields in the reference structure (M, N, Z, 3, P)
+            E_in = self.sim.calc_stack_fields(layers, z)["E"] @ e_in
+            try:
+                for order in orders:
+                    iy, ix = grid.order_index(order)
+                    if (iy, ix) == grid.center:
+                        continue
+                    computed[iy, ix] = True
+                    d_q = deps[:, iy, ix][owner]  # (Z, M, 3, 3)
+                    for m in range(M):
+                        for n in range(N):
+                            kz = k_z[iy, ix, m, n]
+                            if not np.isfinite(kz):
+                                continue
+                            E_rec = self._reciprocal_field(
+                                layers,
+                                z,
+                                energy[m],
+                                theta_out[iy, ix, m, n],
+                                k_x[iy, ix, m, n],
+                                k_y[iy, ix, m, n],
+                            )  # (Z, 3, 2)
+                            integrand = np.einsum(
+                                "z,zib,zij,zjp->bp", weights, E_rec, d_q[:, m], E_in[m, n]
+                            )
+                            amplitude[iy, ix, m, n] = 1j * k[m] ** 2 / (2 * kz) * integrand
+            finally:
+                self.energy, self.theta, self.azimuth = energy, theta, azimuth
+        results = [
+            self._result(amplitude[..., p], k, k_z, theta_out, psi, computed) for p in range(P)
+        ]
+        return results if several else results[0]
 
     def _reciprocal_field(self, layers, z, energy, theta_out, k_x, k_y):
         """field (Z, 3, 2) of a wave incident from the exit direction onto the reference

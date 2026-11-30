@@ -36,7 +36,7 @@ dependencies = [
 [dependency-groups]
 test = ["pytest", "pytest-cov"]
 lint = ["ruff"]
-examples = ["ipykernel", "matplotlib", "nbconvert", "nbformat"]
+examples = ["ipykernel", "ipywidgets", "matplotlib", "nbconvert", "nbformat"]
 
 [project.urls]
 homepage = "https://github.com/dschick/udkm3Dsim"
@@ -54,6 +54,13 @@ line-length = 99
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "NPY"]
+
+[tool.ruff.lint.per-file-ignores]
+# notebooks follow the udkm1Dsim examples: atoms by element, wide print tables
+"examples/*.ipynb" = ["E501", "E741", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["udkm1Dsim", "udkm3Dsim"]
 
 [tool.pytest.ini_options]
 filterwarnings = "ignore::DeprecationWarning"

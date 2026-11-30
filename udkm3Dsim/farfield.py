@@ -1,6 +1,7 @@
 """Far field of the diffraction orders on the reciprocal grid of the sample."""
 
 import numpy as np
+
 from udkm1Dsim import u
 
 __all__ = ["FarField", "polarization", "order_geometry"]

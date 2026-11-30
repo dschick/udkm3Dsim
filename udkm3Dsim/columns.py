@@ -3,6 +3,7 @@
 import warnings
 
 import numpy as np
+
 import udkm1Dsim as ud
 from udkm1Dsim import u
 from udkm1Dsim.structures.layers import Vacuum
@@ -84,6 +85,11 @@ class _Simulations:
     def k(self):
         """ndarray[float]: vacuum wave numbers (1/m)."""
         return np.atleast_1d(self._sim.k.to("1/m").magnitude)
+
+    @property
+    def wl(self):
+        """Quantity: vacuum wavelengths (nm)."""
+        return np.atleast_1d(self._sim.wl.to("nm").magnitude) * u.nm
 
     @property
     def _theta_rad(self):

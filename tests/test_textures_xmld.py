@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-import udkm1Dsim as ud
 
+import udkm1Dsim as ud
 import udkm3Dsim as u3
 
 u = ud.u

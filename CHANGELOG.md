@@ -14,3 +14,10 @@ All notable changes to this project are documented in this file, following
 - `FarField` with intensities, exit angles, deflection, analyzer, and asymmetries.
 - `textures`: magnons, stripe domains with chiral walls, skyrmions, AFM sublattices.
 - `imaging`: Fourier-transform holography and the ptychography forward model.
+- `DWBA.far_field` takes a list of polarizations, which share the reciprocal fields.
+- `wl` property of the column and DWBA simulations.
+
+### Fixed
+
+- The DWBA depth integral is a composite Gauss-Legendre quadrature with segments of at most
+  `max_phase` (2 rad), which resolves thick films at short wavelengths, e.g. at the L edges.

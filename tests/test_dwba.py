@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
-import udkm1Dsim as ud
 from conftest import magnon_map
 
+import udkm1Dsim as ud
 import udkm3Dsim as u3
 
 u = ud.u
@@ -73,3 +73,33 @@ def test_dwba_order_selection(fe_film, magnon_grid):
     computed = {tuple(o) for o in np.argwhere(ff.computed) - np.array(magnon_grid.center)}
     assert {(0, 0), (1, 0), (-1, 0)} <= computed
     assert len(computed) < 10
+
+
+def test_dwba_several_polarizations(fe_film, magnon_grid):
+    S, film = fe_film
+    sample = u3.Sample3D(S, magnon_grid)
+    sample.set_magnetization(film, magnon_map(magnon_grid, [0, 1, 0], [1, 0]))
+    dwba = u3.DWBA(sample, 54 * u.eV, np.r_[30, 45] * u.deg)
+    orders = [(0, 1), (0, -1)]
+    pols = ["sigma", "circ +", np.array([1, 1j]) / np.sqrt(2)]
+    several = dwba.far_field(pols, orders=orders)
+    for pol, ff in zip(pols, several, strict=True):
+        np.testing.assert_allclose(ff.amplitude, dwba.far_field(pol, orders=orders).amplitude)
+    single = dwba.far_field([1, 0], orders=orders)  # a list of numbers is a Jones vector
+    np.testing.assert_allclose(single.amplitude, several[0].amplitude)
+
+
+def test_dwba_thick_film_at_short_wavelength(Fe, magnon_grid):
+    """the depth integral resolves the phase 2 k d of about 70 rad of a 20 nm film at
+    700 eV, so that the sideways orders agree with the column approximation"""
+    from conftest import layer
+
+    film = layer("Fe", ud.Atom("Fe"), 20, 7874)
+    S = ud.Structure("thick Fe film")
+    S.add_sub_structure(film, 1)
+    sample = u3.Sample3D(S, magnon_grid)
+    sample.set_magnetization(film, magnon_map(magnon_grid, [0, 0, 1], [1, 0], ellipticity=1))
+    args = (sample, 700 * u.eV, np.r_[10, 30] * u.deg, 0 * u.deg, ud.BerremanStepanov)
+    ff_col = u3.ColumnApproximation(*args).far_field("circ +")
+    ff_dwba = u3.DWBA(*args).far_field("circ +", orders=[(0, 1)])
+    np.testing.assert_allclose(ff_dwba.order((0, 1)), ff_col.order((0, 1)), rtol=0.02)
