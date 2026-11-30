@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "udkm3Dsim"
+version = "0.1.0.dev0"
+description = "Laterally inhomogeneous (3D) resonant X-ray and XUV scattering with the udkm1Dsim toolbox"
+readme = "README.md"
+license = "MIT"
+authors = [
+    {name = "Daniel Schick", email = "schick.daniel@gmail.com"}
+]
+requires-python = ">=3.10"
+keywords = [
+    "resonant magnetic scattering",
+    "x-ray magnetic circular dichroism",
+    "x-ray magnetic linear dichroism",
+    "distorted-wave Born approximation",
+    "holography", "ptychography", "laminography",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    # pre-releases of 3.0.0 are allowed until the final release
+    "udkm1Dsim>=3.0.0b1,<4",
+    "numpy",
+]
+
+[dependency-groups]
+test = ["pytest", "pytest-cov"]
+lint = ["ruff"]
+examples = ["ipykernel", "matplotlib", "nbconvert", "nbformat"]
+
+[project.urls]
+homepage = "https://github.com/dschick/udkm3Dsim"
+repository = "https://github.com/dschick/udkm3Dsim.git"
+
+[tool.hatch.build.targets.wheel]
+packages = ["udkm3Dsim"]
+
+# use a neighboring checkout of udkm1Dsim during co-development:
+# [tool.uv.sources]
+# udkm1dsim = { path = "../udkm1Dsim", editable = true }
+
+[tool.ruff]
+line-length = 99
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "NPY"]
+
+[tool.pytest.ini_options]
+filterwarnings = "ignore::DeprecationWarning"
