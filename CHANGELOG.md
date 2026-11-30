@@ -16,6 +16,9 @@ All notable changes to this project are documented in this file, following
 - `imaging`: Fourier-transform holography and the ptychography forward model.
 - `DWBA.far_field` takes a list of polarizations, which share the reciprocal fields.
 - `wl` property of the column and DWBA simulations.
+- Example `01-kerber2020_chiral_domain_walls.ipynb`: circular dichroism of chiral Néel and
+  Bloch walls after Kerber et al., Nat. Commun. 11, 6304 (2020), with the beam rotated by the
+  azimuth and the comparison of the kinematic model, the column approximation, and the DWBA.
 
 ### Fixed
 

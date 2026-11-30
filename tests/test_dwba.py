@@ -103,3 +103,25 @@ def test_dwba_thick_film_at_short_wavelength(Fe, magnon_grid):
     ff_col = u3.ColumnApproximation(*args).far_field("circ +")
     ff_dwba = u3.DWBA(*args).far_field("circ +", orders=[(0, 1)])
     np.testing.assert_allclose(ff_dwba.order((0, 1)), ff_col.order((0, 1)), rtol=0.02)
+
+
+@pytest.mark.parametrize(("wall", "mirrored_chirality"), [("neel", 1), ("bloch", -1)])
+def test_dwba_mirror_symmetry(fe_film, wall, mirrored_chirality):
+    """the mirror x -> -x of the plane of incidence maps +q to -q and CL to CR, and keeps
+    the chirality of Néel walls, but reverses the one of Bloch walls (m_y -> -m_y)"""
+    S, film = fe_film
+    d = 450e-9
+    grid = u3.LateralGrid((1, 90), d / 90 * u.m)
+    X, Y = grid.meshgrid()
+    sample = u3.Sample3D(S, grid)
+    intensities = {}
+    for c in (1, -1):
+        sample.set_magnetization(
+            film, u3.textures.stripe_domains(X, Y, d, 20e-9, np.pi / 2, wall, c)
+        )
+        dwba = u3.DWBA(sample, 54 * u.eV, np.r_[44] * u.deg)
+        intensities[c] = dwba.far_field(["circ +", "circ -"], orders=[(0, 1), (0, -1)])
+    for c in (1, -1):
+        CL, _ = intensities[c]
+        _, CR = intensities[c * mirrored_chirality]
+        assert CL.order((0, 1)).item() == pytest.approx(CR.order((0, -1)).item(), rel=1e-10)

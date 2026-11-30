@@ -40,8 +40,12 @@ order by order.
 - [x] compare the in-plane orders of the column approximation with the DWBA: the column
   approximation overestimates them at grazing incidence by up to ~15x (M edges) and ~400x
   (L edges)
-- [ ] port `kerber2020_chiral_domain_walls.ipynb` and compare it with the DWBA, which includes
-  the transmission terms that Flewett et al. need for the dichroism of Bloch walls
+- [x] port `kerber2020_chiral_domain_walls.ipynb` into `examples/01-...` with the DWBA: it
+  confirms the dichroism profiles, removes the psi dependence of the sum signal (a flux-factor
+  artifact of the column approximation), and distinguishes the chiralities of Néel walls
+  (~21 % vs ~18 %), which the column approximation cannot
+- [ ] speed up the Kerber example (~5 min): reuse the Jones matrices of equal wall directions
+  instead of recalculating all columns for every azimuth
 - [ ] run the example notebooks in CI (nbconvert or nbmake)
 - [ ] `Result`-like output with metadata and HDF5 save/load, following udkm1Dsim conventions
 - [ ] detector mapping: orders to pixels of a flat detector at a given distance and orientation,
