@@ -19,6 +19,10 @@ All notable changes to this project are documented in this file, following
 - Example `01-kerber2020_chiral_domain_walls.ipynb`: circular dichroism of chiral Néel and
   Bloch walls after Kerber et al., Nat. Commun. 11, 6304 (2020), with the beam rotated by the
   azimuth and the comparison of the kinematic model, the column approximation, and the DWBA.
+- Example `02-eisebitt2004_holography_maze_domains.ipynb`: Fourier-transform holography of
+  maze domains of a Co/Pt multilayer in transmission at the Co L3 edge after Eisebitt et al.,
+  Nature 432, 885 (2004), with the Co L2,3 form factors `examples/data/Co_L23.cf` and
+  `Co_L23.mf` of Kumberg et al., PRB 108, 054439 (2023), from udkm1Dsim.
 - Sphinx documentation for Read the Docs with the API and the example gallery, built as in
   udkm1Dsim by `uv run --extra docs make -C docs html`.
 
