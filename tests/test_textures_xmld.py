@@ -8,11 +8,19 @@ u = ud.u
 
 
 def test_textures():
+    """unit magnetization of the textures and the limits of the spin spiral"""
     grid = u3.LateralGrid(64, 5 * u.nm)
     X, Y = grid.meshgrid()
     m = u3.textures.stripe_domains(X, Y, 160e-9, 8e-9, azimuth=np.pi / 2)
     np.testing.assert_allclose(np.linalg.norm(m, axis=-1), 1)
     assert m[..., 1].max() < 1e-12  # Néel walls along x have no m_y
+    spiral = u3.textures.spin_spiral(X, Y, 160e-9, np.pi / 2)
+    np.testing.assert_allclose(np.linalg.norm(spiral, axis=-1), 1)
+    np.testing.assert_allclose(spiral[..., 2], np.cos(2 * np.pi * X / 160e-9), atol=1e-12)
+    np.testing.assert_allclose(spiral[..., 0], np.sin(2 * np.pi * X / 160e-9), atol=1e-12)
+    helix = u3.textures.spin_spiral(X, Y, 160e-9, 0.0, "bloch", -1)
+    np.testing.assert_allclose(helix[..., 0], -np.sin(2 * np.pi * Y / 160e-9), atol=1e-12)
+    assert np.abs(helix[..., 1]).max() < 1e-12
     sk = u3.textures.skyrmion(X, Y, (160e-9, 160e-9), 50e-9, 10e-9, polarity=-1)
     assert sk[32, 32, 2] == pytest.approx(-1, abs=1e-3)
     assert sk[0, 0, 2] == pytest.approx(1, abs=1e-3)

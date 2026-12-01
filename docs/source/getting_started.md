@@ -37,7 +37,7 @@ A {py:class}`Sample3D <udkm3Dsim.sample.Sample3D>` places one or several udkm1Ds
 magnetization maps of their layers, either for all repetitions of a layer or per layer index for
 depth profiles, also with several sublattices.
 The {py:mod}`textures <udkm3Dsim.textures>` provide common magnetization maps, e.g. plane-wave
-magnons, stripe domains with chiral Néel or Bloch walls, and skyrmions.
+magnons, stripe domains with chiral Néel or Bloch walls, chiral spin spirals, and skyrmions.
 
 Two simulations calculate the scattering of such a sample:
 

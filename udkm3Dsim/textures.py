@@ -1,4 +1,4 @@
-"""Lateral magnetization textures: magnons, domains with chiral walls, and antiferromagnets.
+"""Lateral magnetization textures: magnons, chiral domains and spirals, and antiferromagnets.
 
 All functions take the coordinates in m, e.g. from :meth:`.LateralGrid.meshgrid`, and
 return cartesian magnetization maps of shape (Ny, Nx, 3).
@@ -11,6 +11,7 @@ __all__ = [
     "magnons",
     "wall_angle",
     "stripe_domains",
+    "spin_spiral",
     "skyrmion",
     "sublattices_from_neel_vector",
 ]
@@ -131,7 +132,41 @@ def stripe_domains(X, Y, period, width, azimuth=0.0, wall="neel", chirality=1):
 
     """
     s = X * np.sin(azimuth) + Y * np.cos(azimuth)
-    phi = wall_angle(s, period, width)
+    return _rotate(wall_angle(s, period, width), azimuth, wall, chirality)
+
+
+def spin_spiral(X, Y, period, azimuth=0.0, wall="neel", chirality=1, phase=0.0):
+    r"""spin_spiral
+
+    Homogeneous spin spiral, whose magnetization rotates by the angle
+    :math:`\phi(s) = 2\pi s / d + \phi_0` along
+    :math:`\hat{s} = (\sin\psi, \cos\psi, 0)`, with the same conventions
+    as :func:`stripe_domains`, i.e. its limit of walls as wide as the period.
+    A Néel spiral is a cycloid in the plane of :math:`\hat{s}` and :math:`z`,
+    a Bloch spiral a helix in the plane perpendicular to :math:`\hat{s}`.
+    For the chirality 1 and :math:`\phi_0 = 0`, the Néel spiral is
+    :math:`\vec{m} = \sin\phi\,\hat{s} + \cos\phi\,\hat{z}`.
+
+    Args:
+        X (ndarray[float]): :math:`x` of the columns (m).
+        Y (ndarray[float]): :math:`y` of the columns (m).
+        period (float): spiral period :math:`d` (m).
+        azimuth (float, optional): azimuth :math:`\psi` of the propagation
+            direction (rad). Defaults to 0.
+        wall (str, optional): ``"neel"`` or ``"bloch"``. Defaults to ``"neel"``.
+        chirality (int, optional): winding sense :math:`\pm 1`. Defaults to 1.
+        phase (float, optional): phase :math:`\phi_0` (rad). Defaults to 0.
+
+    Returns:
+        m (ndarray[float]): magnetization of shape (Ny, Nx, 3).
+
+    """
+    s = X * np.sin(azimuth) + Y * np.cos(azimuth)
+    return _rotate(2 * np.pi * s / period + phase, azimuth, wall, chirality)
+
+
+def _rotate(phi, azimuth, wall, chirality):
+    """rotates the magnetization from z by phi towards the in-plane direction of the walls"""
     alpha = azimuth + {"neel": 0.0, "bloch": np.pi / 2}[wall.lower()]
     if chirality < 0:
         alpha += np.pi

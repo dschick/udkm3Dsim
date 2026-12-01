@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from conftest import magnon_map
+from conftest import layer, magnon_map
 
 import udkm1Dsim as ud
 import udkm3Dsim as u3
@@ -92,8 +92,6 @@ def test_dwba_several_polarizations(fe_film, magnon_grid):
 def test_dwba_thick_film_at_short_wavelength(Fe, magnon_grid):
     """the depth integral resolves the phase 2 k d of about 70 rad of a 20 nm film at
     700 eV, so that the sideways orders agree with the column approximation"""
-    from conftest import layer
-
     film = layer("Fe", ud.Atom("Fe"), 20, 7874)
     S = ud.Structure("thick Fe film")
     S.add_sub_structure(film, 1)
@@ -125,3 +123,27 @@ def test_dwba_mirror_symmetry(fe_film, wall, mirrored_chirality):
         CL, _ = intensities[c]
         _, CR = intensities[c * mirrored_chirality]
         assert CL.order((0, 1)).item() == pytest.approx(CR.order((0, -1)).item(), rel=1e-10)
+
+
+@pytest.mark.parametrize("chirality", [1, -1])
+def test_dwba_cycloid_dichroism(chirality):
+    """the satellites of a Néel cycloid with q perpendicular to the plane of incidence are
+    purely magnetic, so that their circular dichroism follows from the kinematic amplitudes
+    m_z sin(theta) (sigma-pi) and -m_x sin(2 theta) (pi-pi) as
+    2 cos(theta) / (1 + 2 cos^2(theta)), independent of the form factors"""
+    film = layer("Fe", ud.Atom("Fe"), 2, 7874)
+    S = ud.Structure("Fe film")
+    S.add_sub_structure(film, 1)
+    S.add_substrate(layer("Si", ud.Atom("Si", atomic_form_factor_source="henke"), 1, 2330))
+    d = 200e-9
+    grid = u3.LateralGrid((1, 40), d / 40 * u.m)
+    X, Y = grid.meshgrid()
+    sample = u3.Sample3D(S, grid)
+    sample.set_magnetization(film, u3.textures.spin_spiral(X, Y, d, np.pi / 2, "neel", chirality))
+    theta = np.r_[10, 30, 50]
+    expected = 2 * np.cos(np.deg2rad(theta)) / (1 + 2 * np.cos(np.deg2rad(theta)) ** 2)
+    dwba = u3.DWBA(sample, 708 * u.eV, theta * u.deg)
+    CL, CR = dwba.far_field(["circ +", "circ -"], orders=[(0, 1), (0, -1)])
+    for n in (1, -1):
+        asym = u3.FarField.asymmetry(CL.order((0, n))[0], CR.order((0, n))[0])
+        np.testing.assert_allclose(asym, n * chirality * expected, rtol=0.01)

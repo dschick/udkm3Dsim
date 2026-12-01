@@ -24,6 +24,10 @@ All notable changes to this project are documented in this file, following
   Nature 432, 885 (2004), with the Co L2,3 form factors `examples/data/Co_L23.cf` and
   `Co_L23.mf` of Kumberg et al., PRB 108, 054439 (2023), from udkm1Dsim.
 - Credits in the README to Samuel Flewett's 3D_XRMS package and his publications on the DWBA.
+- `textures.spin_spiral`: homogeneous Néel (cycloid) and Bloch (helix) spin spirals.
+- Example `03-leveille2021_saf_spin_spiral.ipynb`: circular dichroism of the satellites of chiral
+  Néel spin spirals in Pt/CoFeB/Ru synthetic antiferromagnets at the half-order Bragg peaks at the
+  Fe L3 edge after Léveillé et al., PRB 104, L060402 (2021), with the DWBA.
 - Sphinx documentation for Read the Docs with the API and the example gallery, built as in
   udkm1Dsim by `uv run --extra docs make -C docs html`.
 

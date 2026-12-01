@@ -17,7 +17,8 @@ and the diffraction orders.
   repetitions) or per layer index (depth profiles); `(Ny, Nx, P, 3)` maps for `P` sublattices;
   several structures placed by an integer `labels` map and aligned at their bottom.
 - `textures`: plane-wave magnons and their superpositions, stripe domains with chiral Néel or
-  Bloch walls, skyrmions, two-sublattice antiferromagnets from a Néel vector.
+  Bloch walls, chiral spin spirals, skyrmions, two-sublattice antiferromagnets from a Néel
+  vector.
 - `ColumnApproximation`: local (Kirchhoff) approximation in **reflection** and **transmission**
   (projection approximation of membranes), any azimuth, optional complex probe. Columns of equal
   magnetization share one udkm1Dsim calculation.
