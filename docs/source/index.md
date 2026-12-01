@@ -48,6 +48,28 @@ approximation or the distorted-wave Born approximation (DWBA).
 **udkm3Dsim** is a pre-alpha draft. Its API will change.
 :::
 
+:::{admonition} Credits
+:class: seealso
+The DWBA of **udkm3Dsim** follows the work of Samuel Flewett, whose Python package
+[3D_XRMS](https://github.com/sflewett/3D_XRMS) simulates the X-ray resonant magnetic scattering
+of 3D magnetization distributions, e.g. from micromagnetic simulations.
+Please also cite his publications when using the DWBA:
+
+- S. Flewett, E. Burgos-Parra, M. Garrido Strelow, Y. Sassi, C. Léveillé, F. Ajejas, N. Reyren,
+  and N. Jaouen, _General treatment of off-specular resonant soft x-ray magnetic scattering using
+  the distorted-wave Born approximation: Numerical algorithm and experimental studies with hybrid
+  chiral domain structures_,
+  [Phys. Rev. B 103, 184401 (2021)](https://doi.org/10.1103/PhysRevB.103.184401).
+- C. Léveillé, S. Flewett, E. Burgos-Parra, Y. Sassi, W. Legrand, F. Ajejas, V. Cros, N. Reyren,
+  and N. Jaouen, _Chiral spin spiral in synthetic antiferromagnets probed by circular dichroism in
+  x-ray resonant magnetic scattering_,
+  [Phys. Rev. B 104, L060402 (2021)](https://doi.org/10.1103/PhysRevB.104.L060402).
+- E. Burgos-Parra, Y. Sassi, W. Legrand, F. Ajejas, C. Léveillé, P. Gargiani, M. Valvidares,
+  N. Reyren, V. Cros, N. Jaouen, and S. Flewett, _Probing of three-dimensional spin textures in
+  multilayers by field dependent X-ray resonant magnetic scattering_,
+  [Sci. Rep. 13, 11711 (2023)](https://doi.org/10.1038/s41598-023-38029-5).
+:::
+
 -----------
 
 ::::{grid} 1 2 2 3
