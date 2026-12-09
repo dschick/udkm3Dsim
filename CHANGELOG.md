@@ -31,6 +31,10 @@ All notable changes to this project are documented in this file, following
   Fe L3 edge after Léveillé et al., PRB 104, L060402 (2021), with the DWBA.
 - Sphinx documentation for Read the Docs with the API and the example gallery, built as in
   udkm1Dsim by `uv run --extra docs make -C docs html`.
+- Example `04-nevot1980_structural_roughness.ipynb`: specular reflectivity of perfect columns
+  with Gaussian distributions of heights or strains compared to the Névot-Croce roughness of
+  udkm1Dsim, i.e. the Debye-Waller and the Névot-Croce limits, for a Pt surface and a Mo/Si
+  multilayer, with the diffuse scattering of the columns.
 
 ### Fixed
 
